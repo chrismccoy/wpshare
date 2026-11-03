@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <%- include('../partials/layout/_head', { noindex: true }) %>
+    <title>Access denied</title>
+  </head>
+  <body class="bg-ink text-gray-200 font-sans min-h-screen flex items-center justify-center p-4 antialiased">
+    <main class="w-full max-w-sm bg-panel border border-white/10 rounded-2xl p-7 text-center">
+      <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-amber-500/10 mb-6">
+        <svg class="w-10 h-10 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M12 3v18c-4-2-7-5.5-7-10V6l7-3z" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <h1 class="text-2xl font-bold text-white tracking-tight mb-3">Access denied</h1>
+      <p class="text-sm text-gray-400">This address is not on the allow list for this install.</p>
+    </main>
+  </body>
+</html>
