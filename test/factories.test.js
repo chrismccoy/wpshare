@@ -16,7 +16,10 @@ test("cleanup job runs injected tasks and logs removals", async () => {
   mock.timers.enable({ apis: ["setTimeout"] });
   try {
     const logs = [];
-    const logger = { info: (msg) => logs.push(msg), error: (...args) => logs.push(args.join(" ")) };
+    const logger = {
+      info: (msg) => logs.push(msg),
+      error: (...args) => logs.push(args.join(" ")),
+    };
     const job = createCleanupJob({
       intervalMs: 1000,
       logger,
@@ -40,7 +43,11 @@ test("createStorage writes under the directory it is given", async () => {
   try {
     const store = createStorage({ uploadDir, orphanGraceMs: 0 });
     await store.init();
-    const name = await store.writePackage({ zip: Buffer.from("z"), manifest: [1], rendered: { a: 1 } });
+    const name = await store.writePackage({
+      zip: Buffer.from("z"),
+      manifest: [1],
+      rendered: { a: 1 },
+    });
     assert.ok(store.zipPath(name).startsWith(uploadDir));
     assert.deepStrictEqual(await store.readManifest(name), [1]);
     assert.deepStrictEqual(await store.readRendered(name), { a: 1 });
@@ -60,7 +67,11 @@ test("createKeyGenerator uses the given alphabet and length", () => {
 test("createLogger drops messages above its level", () => {
   const { createLogger } = require("../lib/infra/logger");
   const seen = [];
-  const sink = { error: (m) => seen.push(`E:${m}`), warn: (m) => seen.push(`W:${m}`), log: (m) => seen.push(`I:${m}`) };
+  const sink = {
+    error: (m) => seen.push(`E:${m}`),
+    warn: (m) => seen.push(`W:${m}`),
+    log: (m) => seen.push(`I:${m}`),
+  };
   const logger = createLogger({ level: "warn", sink });
   logger.error("a");
   logger.warn("b");
@@ -71,11 +82,20 @@ test("createLogger drops messages above its level", () => {
 
 test("theme url uses /t", () => {
   const { Package } = require("../models/package");
-  assert.match(new Package({ key: "abc", type: "theme", name: "x" }).url, /^\/t\/abc$/);
-  assert.strictEqual(new Package({ key: "abc", type: "theme", name: "x" }).typeLabel, "WordPress theme");
+  assert.match(
+    new Package({ key: "abc", type: "theme", name: "x" }).url,
+    /^\/t\/abc$/,
+  );
+  assert.strictEqual(
+    new Package({ key: "abc", type: "theme", name: "x" }).typeLabel,
+    "WordPress theme",
+  );
 });
 
 test("non-ASCII name falls back to type.zip", () => {
   const { Package } = require("../models/package");
-  assert.strictEqual(new Package({ key: "k", type: "plugin", name: "日本語" }).downloadName, "plugin.zip");
+  assert.strictEqual(
+    new Package({ key: "k", type: "plugin", name: "日本語" }).downloadName,
+    "plugin.zip",
+  );
 });

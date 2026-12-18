@@ -17,7 +17,8 @@ const makeZip = (entries) => {
         ? e.data
         : Buffer.from(e.data || "", "utf8");
     const crc = zlib.crc32(data);
-    const declared = e.declaredSize === undefined ? data.length : e.declaredSize;
+    const declared =
+      e.declaredSize === undefined ? data.length : e.declaredSize;
     const extra = e.extra || Buffer.alloc(0);
     const mode = e.dir ? MODE_DIR : e.symlink ? MODE_SYMLINK : MODE_FILE;
 
@@ -50,7 +51,7 @@ const makeZip = (entries) => {
     ch.writeUInt16LE(0, 32);
     ch.writeUInt16LE(0, 34);
     ch.writeUInt16LE(0, 36);
-    ch.writeUInt32LE(((mode << 16) >>> 0), 38);
+    ch.writeUInt32LE((mode << 16) >>> 0, 38);
     ch.writeUInt32LE(offset, 42);
 
     locals.push(lh, name, extra, data);

@@ -4,7 +4,11 @@ const storage = require("../lib/infra/storage");
 const { generateKey } = require("../lib/infra/keygen");
 const { preparePackage } = require("../lib/package/prepare");
 const { buildTree } = require("../lib/package/tree");
-const { NotFoundError, ValidationError, DuplicateKeyError } = require("../lib/errors");
+const {
+  NotFoundError,
+  ValidationError,
+  DuplicateKeyError,
+} = require("../lib/errors");
 const { createLogger } = require("../lib/infra/logger");
 
 const {
@@ -22,16 +26,21 @@ const logger = createLogger({ level: LOG_LEVEL });
 
 const removeDirectories = async (storageNames) => {
   const names = [...storageNames];
-  const results = await Promise.allSettled(names.map((name) => storage.remove(name)));
+  const results = await Promise.allSettled(
+    names.map((name) => storage.remove(name)),
+  );
   results.forEach((result, index) => {
     if (result.status === "rejected") {
-      logger.error(`Could not remove package files ${names[index]}: ${result.reason?.message}`);
+      logger.error(
+        `Could not remove package files ${names[index]}: ${result.reason?.message}`,
+      );
     }
   });
 };
 
 const resolveExpiresAt = (expiry) => {
-  const choice = expiry === undefined || expiry === "" ? DEFAULT_EXPIRY : expiry;
+  const choice =
+    expiry === undefined || expiry === "" ? DEFAULT_EXPIRY : expiry;
   if (typeof choice !== "string" || !Object.hasOwn(EXPIRY_OPTIONS, choice)) {
     throw new ValidationError("Choose a valid expiry.");
   }
@@ -52,7 +61,9 @@ const findLiveByKey = async (key) => {
     try {
       await deletePackage(pkg.id);
     } catch (err) {
-      logger.error(`Could not delete expired package ${pkg.id}: ${err.message}`);
+      logger.error(
+        `Could not delete expired package ${pkg.id}: ${err.message}`,
+      );
     }
     throw new NotFoundError("Package has expired");
   }
@@ -92,11 +103,14 @@ const insertWithUniqueKey = async (fields) => {
   }
 
   throw new Error(
-    `Failed to generate unique key after ${MAX_KEY_ATTEMPTS} attempts: ${lastError?.message}`
+    `Failed to generate unique key after ${MAX_KEY_ATTEMPTS} attempts: ${lastError?.message}`,
   );
 };
 
-const persistPackage = async ({ zip, manifest, rendered, details }, expiresAt) => {
+const persistPackage = async (
+  { zip, manifest, rendered, details },
+  expiresAt,
+) => {
   const storageName = await storage.writePackage({ zip, manifest, rendered });
 
   try {
@@ -141,7 +155,9 @@ const deleteExpired = async () => {
 
 const deleteAll = async () => {
   const refs = await packageRepository.allRefs();
-  const deleted = await packageRepository.deleteByIds(refs.map((ref) => ref.id));
+  const deleted = await packageRepository.deleteByIds(
+    refs.map((ref) => ref.id),
+  );
   await removeDirectories(refs.map((ref) => ref.storageName));
 
   return deleted;
@@ -154,7 +170,9 @@ const isPositiveInt = (value) => Number.isInteger(value) && value > 0;
 
 const listPackages = async (page = 1, perPage = PACKAGES_PER_PAGE) => {
   if (!isPositiveInt(page) || !isPositiveInt(perPage)) {
-    throw new RangeError(`listPackages needs positive integers, got page=${page} perPage=${perPage}`);
+    throw new RangeError(
+      `listPackages needs positive integers, got page=${page} perPage=${perPage}`,
+    );
   }
 
   const [packages, total] = await Promise.all([

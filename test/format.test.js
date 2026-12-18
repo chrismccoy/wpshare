@@ -5,13 +5,19 @@ const { test, before, after } = require("node:test");
 const assert = require("node:assert");
 const { db } = require("../lib/infra/db");
 const packageRepository = require("../repositories/package");
-const { timeAgo, timeLeft, dateTime, splitCodeSpans } = require("../lib/format");
+const {
+  timeAgo,
+  timeLeft,
+  dateTime,
+  splitCodeSpans,
+} = require("../lib/format");
 const { formatSize, formatMb, isZipName } = require("../lib/shared/files");
 
 before(() => ready);
 after(() => db.destroy());
 
-const dbTime = (ms) => new Date(ms).toISOString().slice(0, 19).replace("T", " ");
+const dbTime = (ms) =>
+  new Date(ms).toISOString().slice(0, 19).replace("T", " ");
 
 test("repository treats SQLite timestamp as UTC", async () => {
   const id = await packageRepository.insert({
@@ -26,7 +32,9 @@ test("repository treats SQLite timestamp as UTC", async () => {
     expiresAt: null,
   });
   try {
-    await db("packages").where("id", id).update({ created_at: dbTime(Date.now()) });
+    await db("packages")
+      .where("id", id)
+      .update({ created_at: dbTime(Date.now()) });
     const pkg = await packageRepository.findByKey("tz-test");
     assert.ok(pkg.createdAt instanceof Date);
     assert.strictEqual(timeAgo(pkg.createdAt), "just now");
@@ -57,7 +65,10 @@ test("timeLeft covers never, expired and each unit", () => {
 
 test("dateTime shows a dash when missing", () => {
   assert.strictEqual(dateTime(null), "—");
-  assert.match(dateTime(new Date(Date.UTC(2030, 0, 1, 12))), /^1\/1\/2030, 7:00:00\sAM$/);
+  assert.match(
+    dateTime(new Date(Date.UTC(2030, 0, 1, 12))),
+    /^1\/1\/2030, 7:00:00\sAM$/,
+  );
 });
 
 test("formatSize has an MB step", () => {

@@ -8,7 +8,8 @@ const DAY_IN_SECONDS = 86_400;
 
 const YEAR_IN_SECONDS = 365 * DAY_IN_SECONDS;
 
-const SERVER_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC";
+const SERVER_TIME_ZONE =
+  Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC";
 
 const LOG_LEVELS = ["error", "warn", "info"];
 
@@ -24,10 +25,7 @@ const THEME_PATH = "/t";
 
 const MAX_RAW_ENTRIES = 50_000;
 
-const SECRET_HINT =
-  `Generate one with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`;
-
-
+const SECRET_HINT = `Generate one with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`;
 
 const parseAdminAllowedIps = (raw) => {
   try {
@@ -43,14 +41,17 @@ const validateAdminAllowedIps = (adminAllowedIps, trustProxy) => {
       "Invalid configuration: ADMIN_ALLOWED_IPS needs TRUST_PROXY set as well, or every request looks" +
         " like it came from the proxy. Use TRUST_PROXY=1 behind one reverse" +
         " proxy, and make sure that proxy overwrites X-Forwarded-For rather" +
-        " than passing the client's own value through."
+        " than passing the client's own value through.",
     );
   }
 };
 
 const resolveDbPath = (env) =>
   path.resolve(
-    createEnvReader(env).optionalString("DB_PATH", path.join(ROOT_DIR, "data", "db.sqlite"))
+    createEnvReader(env).optionalString(
+      "DB_PATH",
+      path.join(ROOT_DIR, "data", "db.sqlite"),
+    ),
   );
 
 const loadConfig = (env) => {
@@ -88,7 +89,10 @@ const loadConfig = (env) => {
       maxFileBytes: requirePositiveMb("MAX_FILE_MB", 5),
       maxDsStoreBytes: 65_536,
       alwaysIgnoredDirs: Object.freeze([".git", ".claude", ".remember"]),
-      dependencyDirs: Object.freeze({ vendor: "composer.json", node_modules: "package.json" }),
+      dependencyDirs: Object.freeze({
+        vendor: "composer.json",
+        node_modules: "package.json",
+      }),
     }),
     PREVIEW_LIMITS: Object.freeze({
       maxPreviewBytes: requirePositiveMb("MAX_PREVIEW_MB", 0.256),
@@ -97,7 +101,10 @@ const loadConfig = (env) => {
 
     SITE: Object.freeze({
       name: optionalString("SITE_NAME", "WPShare"),
-      tagline: optionalString("SITE_TAGLINE", "share WordPress plugins and themes"),
+      tagline: optionalString(
+        "SITE_TAGLINE",
+        "share WordPress plugins and themes",
+      ),
     }),
 
     HERO: Object.freeze({
@@ -107,7 +114,7 @@ const loadConfig = (env) => {
       titleGradient: optionalString("HERO_TITLE_GRADIENT", "get a link."),
       intro: optionalString(
         "HERO_INTRO",
-        "We read the `Plugin Name` or `Theme Name` header and turn the files into a shareable page."
+        "We read the `Plugin Name` or `Theme Name` header and turn the files into a shareable page.",
       ),
     }),
 
@@ -115,7 +122,7 @@ const loadConfig = (env) => {
 
     DB_PATH: resolveDbPath(env),
     UPLOAD_DIR: path.resolve(
-      optionalString("UPLOAD_DIR", path.join(ROOT_DIR, "uploads"))
+      optionalString("UPLOAD_DIR", path.join(ROOT_DIR, "uploads")),
     ),
     ORPHAN_GRACE_MS: 15 * 60 * 1000,
 
@@ -149,27 +156,37 @@ const loadConfig = (env) => {
     SESSION_COOKIE_NAME: "connect.sid",
 
     ADMIN_USERNAME: requiredString("ADMIN_USERNAME"),
-    ADMIN_PASSWORD: requiredSecret("ADMIN_PASSWORD", MIN_ADMIN_PASSWORD_LENGTH, PASSWORD_HINT),
+    ADMIN_PASSWORD: requiredSecret(
+      "ADMIN_PASSWORD",
+      MIN_ADMIN_PASSWORD_LENGTH,
+      PASSWORD_HINT,
+    ),
 
-    SESSION_SECRET: requiredSecret("SESSION_SECRET", MIN_SECRET_LENGTH, SECRET_HINT),
+    SESSION_SECRET: requiredSecret(
+      "SESSION_SECRET",
+      MIN_SECRET_LENGTH,
+      SECRET_HINT,
+    ),
   };
 
   if (isProduction && config.PUBLIC_URL === null) {
     throw new Error(
       "PUBLIC_URL must be set in production (e.g. https://yourdomain.com), " +
-        "so share links never come from the client's Host header."
+        "so share links never come from the client's Host header.",
     );
   }
   validateAdminAllowedIps(config.ADMIN_ALLOWED_IPS, config.TRUST_PROXY);
   if (config.ZIP_RULES.maxEntries > MAX_RAW_ENTRIES) {
     throw new Error(
       `Invalid configuration: MAX_ZIP_ENTRIES=${config.ZIP_RULES.maxEntries} must be at most ` +
-        `${MAX_RAW_ENTRIES}`
+        `${MAX_RAW_ENTRIES}`,
     );
   }
   const { maxPreviewBytes, maxPreviewTotalBytes } = config.PREVIEW_LIMITS;
   if (maxPreviewTotalBytes < maxPreviewBytes) {
-    throw new Error("Invalid configuration: MAX_PREVIEW_TOTAL_MB must be at least MAX_PREVIEW_MB");
+    throw new Error(
+      "Invalid configuration: MAX_PREVIEW_TOTAL_MB must be at least MAX_PREVIEW_MB",
+    );
   }
 
   return Object.freeze(config);

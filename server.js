@@ -7,7 +7,11 @@ const session = require("express-session");
 const adminRoutes = require("./routes/admin");
 const packageRoutes = require("./routes/package");
 const { createCsrf } = require("./middleware/csrf");
-const { createErrorHandler, notFoundHandler, wantsJson } = require("./middleware/errors");
+const {
+  createErrorHandler,
+  notFoundHandler,
+  wantsJson,
+} = require("./middleware/errors");
 const { adminAllowList, guardPaths } = require("./middleware/adminAllowList");
 const { createProxyWarning } = require("./middleware/proxyWarning");
 const { db } = require("./lib/infra/db");
@@ -76,7 +80,7 @@ app.use(
       },
     },
     crossOriginEmbedderPolicy: false,
-  })
+  }),
 );
 
 const adminGuard = adminAllowList(ADMIN_ALLOWED_IPS, { refuse: refuseAdmin });
@@ -85,7 +89,10 @@ app.use("/admin", adminGuard);
 
 app.use(guardPaths(["/js/admin.js"], adminGuard));
 
-const createGuard = adminAllowList(ADMIN_ALLOWED_IPS, { refuse: refuseAdmin, allowWhenEmpty: false });
+const createGuard = adminAllowList(ADMIN_ALLOWED_IPS, {
+  refuse: refuseAdmin,
+  allowWhenEmpty: false,
+});
 app.get("/", createGuard);
 app.post(packageRoutes.UPLOAD_URL, createGuard);
 
@@ -105,7 +112,7 @@ app.use(
       sameSite: "strict",
       secure: IS_PRODUCTION,
     },
-  })
+  }),
 );
 
 app.use(csrfMiddleware);
@@ -125,7 +132,7 @@ let isShuttingDown = false;
 const start = async () => {
   if (ADMIN_ALLOWED_IPS.length === 0) {
     logger.warn(
-      "ADMIN_ALLOWED_IPS is empty, so package upload is disabled for everyone. Set it to the addresses allowed to upload packages."
+      "ADMIN_ALLOWED_IPS is empty, so package upload is disabled for everyone. Set it to the addresses allowed to upload packages.",
     );
   }
   await storage.init();
@@ -155,10 +162,7 @@ const shutdown = async (signal) => {
   logger.info(`${signal} received — shutting down`);
   cleanup?.stop();
 
-  const forceExit = setTimeout(
-    () => process.exit(1),
-    GRACEFUL_SHUTDOWN_MS
-  );
+  const forceExit = setTimeout(() => process.exit(1), GRACEFUL_SHUTDOWN_MS);
   forceExit.unref();
 
   try {

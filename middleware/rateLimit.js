@@ -45,9 +45,7 @@ const createRateLimiter = ({
     startPruning();
     const key = keyFor(req);
     const now = Date.now();
-    const timestamps = (hits.get(key) ?? []).filter(
-      (t) => now - t < windowMs
-    );
+    const timestamps = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
 
     if (timestamps.length >= max) {
       res.set("Retry-After", String(Math.ceil(windowMs / 1000)));

@@ -4,7 +4,8 @@ const { test } = require("node:test");
 const assert = require("node:assert");
 const { JSDOM, VirtualConsole } = require("jsdom");
 
-const source = (...parts) => fs.readFileSync(path.join(__dirname, "..", ...parts), "utf8");
+const source = (...parts) =>
+  fs.readFileSync(path.join(__dirname, "..", ...parts), "utf8");
 
 const ADMIN_JS = source("public", "js", "admin.js");
 const UPLOAD_JS = source("public", "js", "upload.js");
@@ -19,7 +20,7 @@ const page = (body, { head = "", bodyAttrs = "" } = {}) => {
   virtualConsole.on("jsdomError", (err) => errors.push(err));
   const dom = new JSDOM(
     `<!doctype html><html><head>${head}</head><body ${bodyAttrs}>${body}</body></html>`,
-    { runScripts: "outside-only", url: "http://localhost/", virtualConsole }
+    { runScripts: "outside-only", url: "http://localhost/", virtualConsole },
   );
   return { window: dom.window, errors };
 };
@@ -106,7 +107,7 @@ const loadUploadPage = ({ checked = true, head = CSRF_META } = {}) => {
      <p id="error" class="hidden"></p>
      <p id="expiryHint"></p>
      <input type="radio" name="expiry" value="7d" data-hint="7 days" ${checked ? "checked" : ""}>`,
-    { head, bodyAttrs: 'data-max-bytes="1000000" data-upload-url="/upload"' }
+    { head, bodyAttrs: 'data-max-bytes="1000000" data-upload-url="/upload"' },
   );
   FakeXhr.instances = [];
   window.XMLHttpRequest = FakeXhr;
@@ -224,7 +225,10 @@ const loadTrash = (fetchStub) => {
 };
 
 test("admin: trash all asks 'Delete all N?' and cancels", () => {
-  const { doc, trash, calls } = loadTrash(async () => ({ ok: true, status: 204 }));
+  const { doc, trash, calls } = loadTrash(async () => ({
+    ok: true,
+    status: 204,
+  }));
   trash.click();
   assert.strictEqual(trash.textContent, "Delete all 2?");
   doc.getElementById("trashAllCancel").click();
@@ -234,7 +238,10 @@ test("admin: trash all asks 'Delete all N?' and cancels", () => {
 });
 
 test("admin: confirmed trash all empties the page and resets the URL", async () => {
-  const { window, doc, trash, calls } = loadTrash(async () => ({ ok: true, status: 204 }));
+  const { window, doc, trash, calls } = loadTrash(async () => ({
+    ok: true,
+    status: 204,
+  }));
   window.history.pushState(null, "", "/admin/page/3");
   trash.click();
   trash.click();
@@ -252,7 +259,11 @@ test("admin: confirmed trash all empties the page and resets the URL", async () 
 });
 
 test("admin: trash all failures say why and keep the rows", async () => {
-  for (const [status, label] of [[401, "Logged out"], [403, "Reload page"], [500, "Error"]]) {
+  for (const [status, label] of [
+    [401, "Logged out"],
+    [403, "Reload page"],
+    [500, "Error"],
+  ]) {
     const { doc, trash } = loadTrash(async () => ({ ok: false, status }));
     trash.click();
     trash.click();
@@ -264,7 +275,10 @@ test("admin: trash all failures say why and keep the rows", async () => {
 });
 
 test("admin: single deletes update the trash label and hide it at zero", async () => {
-  const { window, doc, trash } = loadTrash(async () => ({ ok: true, status: 204 }));
+  const { window, doc, trash } = loadTrash(async () => ({
+    ok: true,
+    status: 204,
+  }));
   const [first, second] = doc.querySelectorAll(".delete-btn");
   first.click();
   first.click();

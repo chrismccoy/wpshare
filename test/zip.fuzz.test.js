@@ -29,11 +29,21 @@ const expectSafeOutcome = async (buffer, label) => {
   try {
     const { files } = await extractPackage(buffer, rules);
     for (const file of files) {
-      assert.ok(isSafePath(file.path), `${label}: unsafe path ${JSON.stringify(file.path)}`);
-      assert.strictEqual(file.data.length, file.size, `${label}: size mismatch`);
+      assert.ok(
+        isSafePath(file.path),
+        `${label}: unsafe path ${JSON.stringify(file.path)}`,
+      );
+      assert.strictEqual(
+        file.data.length,
+        file.size,
+        `${label}: size mismatch`,
+      );
     }
   } catch (err) {
-    assert.ok(err instanceof ValidationError, `${label}: ${err.name}: ${err.message}`);
+    assert.ok(
+      err instanceof ValidationError,
+      `${label}: ${err.name}: ${err.message}`,
+    );
   }
 };
 
@@ -58,9 +68,16 @@ test("zip-slip corpus is rejected as an unsafe path", async () => {
   ];
   for (const name of names) {
     await assert.rejects(
-      extractPackage(makeZip([{ name: "hello.php", data: "x" }, { name, data: "y" }]), rules),
-      (err) => err instanceof ValidationError && /unsafe file path/.test(err.message),
-      name
+      extractPackage(
+        makeZip([
+          { name: "hello.php", data: "x" },
+          { name, data: "y" },
+        ]),
+        rules,
+      ),
+      (err) =>
+        err instanceof ValidationError && /unsafe file path/.test(err.message),
+      name,
     );
   }
 });
@@ -71,7 +88,8 @@ test("corrupted file data fails the CRC check", async () => {
   buffer[marker] ^= 0xff;
   await assert.rejects(
     extractPackage(buffer, rules),
-    (err) => err instanceof ValidationError && /not a valid zip/.test(err.message)
+    (err) =>
+      err instanceof ValidationError && /not a valid zip/.test(err.message),
   );
 });
 
@@ -80,10 +98,10 @@ test("declared sizes that disagree with the data are rejected", async () => {
     await assert.rejects(
       extractPackage(
         makeZip([{ name: "hello.php", data: "x".repeat(20), declaredSize }]),
-        rules
+        rules,
       ),
       ValidationError,
-      `declaredSize ${declaredSize}`
+      `declaredSize ${declaredSize}`,
     );
   }
 });
@@ -94,7 +112,7 @@ test("every truncation of a valid zip is rejected cleanly", async () => {
     await assert.rejects(
       extractPackage(buffer.subarray(0, length), rules),
       ValidationError,
-      `length ${length}`
+      `length ${length}`,
     );
   }
 });

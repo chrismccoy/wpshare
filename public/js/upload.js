@@ -2,13 +2,15 @@
   const maxBytes = Number(document.body.dataset.maxBytes);
   if (!window.wpshareFiles || !(maxBytes > 0)) {
     const loadError = document.getElementById("error");
-    loadError.textContent = "The upload form failed to load. Reload the page to try again.";
+    loadError.textContent =
+      "The upload form failed to load. Reload the page to try again.";
     loadError.classList.remove("hidden");
     return;
   }
 
   const { formatSize, formatMb, isZipName } = window.wpshareFiles;
-  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? "";
+  const csrfToken =
+    document.querySelector('meta[name="csrf-token"]')?.content ?? "";
   const uploadUrl = document.body.dataset.uploadUrl;
 
   const dropzone = document.getElementById("dropzone");
@@ -51,7 +53,8 @@
 
   const problemWith = (file) => {
     if (!isZipName(file.name)) return "Choose a .zip file to upload.";
-    if (file.size > maxBytes) return `That file is larger than the ${formatMb(maxBytes)} limit.`;
+    if (file.size > maxBytes)
+      return `That file is larger than the ${formatMb(maxBytes)} limit.`;
     return null;
   };
 
@@ -152,7 +155,9 @@
     e.preventDefault();
     dropzone.classList.add("drag-active");
   });
-  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag-active"));
+  dropzone.addEventListener("dragleave", () =>
+    dropzone.classList.remove("drag-active"),
+  );
   dropzone.addEventListener("drop", (e) => {
     e.preventDefault();
     dropzone.classList.remove("drag-active");
@@ -165,7 +170,9 @@
     const checked = document.querySelector('input[name="expiry"]:checked');
     if (checked) expiryHint.textContent = checked.dataset.hint;
   };
-  expiryInputs.forEach((input) => input.addEventListener("change", syncExpiryHint));
+  expiryInputs.forEach((input) =>
+    input.addEventListener("change", syncExpiryHint),
+  );
   window.addEventListener("pageshow", syncExpiryHint);
   syncExpiryHint();
 })();

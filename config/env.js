@@ -6,8 +6,6 @@ const FALSE_VALUES = new Set(["false", "0", "no", "off"]);
 const WHOLE_NUMBER_RE = /^\d+$/;
 const DECIMAL_RE = /^(\d+(\.\d*)?|\.\d+)$/;
 
-
-
 const createEnvReader = (env) => {
   const readTrimmed = (name) => {
     const value = env[name]?.trim();
@@ -20,9 +18,13 @@ const createEnvReader = (env) => {
 
     const parsed = Number(raw);
 
-    if (!WHOLE_NUMBER_RE.test(raw) || !Number.isSafeInteger(parsed) || parsed <= 0) {
+    if (
+      !WHOLE_NUMBER_RE.test(raw) ||
+      !Number.isSafeInteger(parsed) ||
+      parsed <= 0
+    ) {
       throw new Error(
-        `Invalid configuration: ${name}="${raw}" must be a positive integer`
+        `Invalid configuration: ${name}="${raw}" must be a positive integer`,
       );
     }
     return parsed;
@@ -36,7 +38,7 @@ const createEnvReader = (env) => {
 
     if (!WHOLE_NUMBER_RE.test(raw) || !Number.isSafeInteger(parsed)) {
       throw new Error(
-        `Invalid configuration: ${name}="${raw}" must be a whole number (0 or more)`
+        `Invalid configuration: ${name}="${raw}" must be a whole number (0 or more)`,
       );
     }
     return parsed;
@@ -50,13 +52,13 @@ const createEnvReader = (env) => {
 
     if (!DECIMAL_RE.test(raw) || !Number.isFinite(parsed) || parsed <= 0) {
       throw new Error(
-        `Invalid configuration: ${name}="${raw}" must be a positive number of megabytes`
+        `Invalid configuration: ${name}="${raw}" must be a positive number of megabytes`,
       );
     }
     const bytes = Math.round(parsed * BYTES_PER_MB);
     if (bytes < 1) {
       throw new Error(
-        `Invalid configuration: ${name}="${raw}" is smaller than one byte`
+        `Invalid configuration: ${name}="${raw}" is smaller than one byte`,
       );
     }
     return bytes;
@@ -70,7 +72,7 @@ const createEnvReader = (env) => {
     if (TRUE_VALUES.has(value)) return true;
     if (FALSE_VALUES.has(value)) return false;
     throw new Error(
-      `Invalid configuration: ${name}="${raw}" must be true or false`
+      `Invalid configuration: ${name}="${raw}" must be true or false`,
     );
   };
 
@@ -81,7 +83,7 @@ const createEnvReader = (env) => {
     if (value === undefined) {
       const extra = hint ? ` ${hint}` : "";
       throw new Error(
-        `${name} must be set in your environment (e.g. in .env).${extra}`
+        `${name} must be set in your environment (e.g. in .env).${extra}`,
       );
     }
     return value;
@@ -91,7 +93,9 @@ const createEnvReader = (env) => {
     const value = requiredString(name, hint);
     if (value.length < minLength) {
       const extra = hint ? ` ${hint}` : "";
-      throw new Error(`${name} must be at least ${minLength} characters.${extra}`);
+      throw new Error(
+        `${name} must be at least ${minLength} characters.${extra}`,
+      );
     }
     return value;
   };
@@ -102,7 +106,7 @@ const createEnvReader = (env) => {
       new Intl.DateTimeFormat("en-US", { timeZone: zone });
     } catch {
       throw new Error(
-        `Invalid configuration: ${name}="${zone}" is not a known time zone (e.g. America/Toronto, UTC)`
+        `Invalid configuration: ${name}="${zone}" is not a known time zone (e.g. America/Toronto, UTC)`,
       );
     }
     return zone;
@@ -113,7 +117,7 @@ const createEnvReader = (env) => {
     const value = raw.toLowerCase();
     if (!choices.includes(value)) {
       throw new Error(
-        `Invalid configuration: ${name}="${raw}" must be one of ${choices.join(", ")}`
+        `Invalid configuration: ${name}="${raw}" must be one of ${choices.join(", ")}`,
       );
     }
     return value;
@@ -140,7 +144,7 @@ const createEnvReader = (env) => {
     if (!isOrigin) {
       throw new Error(
         `Invalid configuration: ${name}="${raw}" must be an http(s) URL with no path ` +
-          "(e.g. https://packages.example.com)"
+          "(e.g. https://packages.example.com)",
       );
     }
     return url.origin;

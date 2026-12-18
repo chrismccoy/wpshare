@@ -47,8 +47,13 @@ test("bug 6: the limiter keeps at most maxKeys keys", () => {
 });
 
 test("bug 7: a failures-only limiter does not count successful requests", () => {
-  const limiter = createRateLimiter({ windowMs: 60_000, max: 2, failuresOnly: true });
-  for (let i = 0; i < 5; i++) assert.strictEqual(hit(limiter, "x", { status: 302 }), null);
+  const limiter = createRateLimiter({
+    windowMs: 60_000,
+    max: 2,
+    failuresOnly: true,
+  });
+  for (let i = 0; i < 5; i++)
+    assert.strictEqual(hit(limiter, "x", { status: 302 }), null);
   assert.strictEqual(hit(limiter, "x", { status: 401 }), null);
   assert.strictEqual(hit(limiter, "x", { status: 401 }), null);
   assert.notStrictEqual(hit(limiter, "x", { status: 401 }), null);
@@ -59,7 +64,10 @@ test("bug 5: a warning is logged once when X-Forwarded-For arrives with trust pr
   const warnings = [];
   const logger = { warn: (...args) => warnings.push(args.join(" ")) };
   const check = createProxyWarning({ trustProxy: 0, logger });
-  const req = { get: (name) => (name.toLowerCase() === "x-forwarded-for" ? "1.2.3.4" : undefined) };
+  const req = {
+    get: (name) =>
+      name.toLowerCase() === "x-forwarded-for" ? "1.2.3.4" : undefined,
+  };
   let nexts = 0;
   check(req, {}, () => nexts++);
   check(req, {}, () => nexts++);
@@ -68,7 +76,11 @@ test("bug 5: a warning is logged once when X-Forwarded-For arrives with trust pr
   assert.match(warnings[0], /TRUST_PROXY/);
 
   const quiet = [];
-  createProxyWarning({ trustProxy: 1, logger: { warn: (m) => quiet.push(m) } })(req, {}, () => {});
+  createProxyWarning({ trustProxy: 1, logger: { warn: (m) => quiet.push(m) } })(
+    req,
+    {},
+    () => {},
+  );
   assert.strictEqual(quiet.length, 0);
 });
 
@@ -87,12 +99,22 @@ test("bug 18: backoff after a failure never runs sooner than the normal interval
     const job = createCleanupJob({
       intervalMs,
       logger: { info() {}, error() {} },
-      tasks: [{ label: "x", run: async () => { throw new Error("boom"); } }],
+      tasks: [
+        {
+          label: "x",
+          run: async () => {
+            throw new Error("boom");
+          },
+        },
+      ],
     });
     job.start();
     await pending.shift()();
     assert.ok(delays.length >= 2, "a retry was scheduled");
-    assert.ok(delays[1] >= intervalMs, `retry delay ${delays[1]} is shorter than ${intervalMs}`);
+    assert.ok(
+      delays[1] >= intervalMs,
+      `retry delay ${delays[1]} is shorter than ${intervalMs}`,
+    );
     job.stop();
   } finally {
     global.setTimeout = realSetTimeout;
@@ -116,7 +138,10 @@ test("bug 13: a failed staging cleanup does not hide the write error", async () 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wpshare-write-"));
   const { writeFile, rm } = fsp;
   try {
-    const storage = createStorage({ uploadDir: path.join(dir, "uploads"), orphanGraceMs: 0 });
+    const storage = createStorage({
+      uploadDir: path.join(dir, "uploads"),
+      orphanGraceMs: 0,
+    });
     await storage.init();
     fsp.writeFile = async () => {
       throw new Error("disk full");
@@ -124,7 +149,14 @@ test("bug 13: a failed staging cleanup does not hide the write error", async () 
     fsp.rm = async () => {
       throw new Error("rm failed");
     };
-    await assert.rejects(storage.writePackage({ zip: Buffer.alloc(1), manifest: [], rendered: {} }), /disk full/);
+    await assert.rejects(
+      storage.writePackage({
+        zip: Buffer.alloc(1),
+        manifest: [],
+        rendered: {},
+      }),
+      /disk full/,
+    );
   } finally {
     fsp.writeFile = writeFile;
     fsp.rm = rm;

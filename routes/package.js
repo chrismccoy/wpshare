@@ -22,7 +22,10 @@ const {
 const UPLOAD_URL = "/upload";
 
 const router = express.Router();
-const createLimiter = createRateLimiter({ windowMs: RATE_LIMIT_WINDOW_MS, max: RATE_LIMIT_MAX });
+const createLimiter = createRateLimiter({
+  windowMs: RATE_LIMIT_WINDOW_MS,
+  max: RATE_LIMIT_MAX,
+});
 const uploadPackage = createPackageUpload({ maxBytes: MAX_UPLOAD_BYTES });
 
 const hero = { ...HERO, introParts: splitCodeSpans(HERO.intro) };
@@ -50,7 +53,8 @@ router.param("key", async (req, _res, next, key) => {
   }
 });
 
-const publicOrigin = (req) => PUBLIC_URL ?? `${req.protocol}://${req.get("host")}`;
+const publicOrigin = (req) =>
+  PUBLIC_URL ?? `${req.protocol}://${req.get("host")}`;
 
 router.get("/", withCsrfToken, (req, res) => {
   res.render("new", {
@@ -102,7 +106,8 @@ const sendZip = (req, res, next) => {
   };
   res.sendFile(packageService.zipPathFor(pkg), options, (err) => {
     if (!err) return;
-    if (err.code === "ENOENT" || err.status === 404) return next(new NotFoundError("Zip missing"));
+    if (err.code === "ENOENT" || err.status === 404)
+      return next(new NotFoundError("Zip missing"));
     next(err);
   });
 };

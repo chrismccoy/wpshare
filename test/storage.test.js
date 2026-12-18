@@ -20,7 +20,11 @@ const makeStale = (name) => {
 
 test("zipPath rejects non-storage names", () => {
   for (const bad of ["..", "", "abc"]) {
-    assert.throws(() => storage.zipPath(bad), /Invalid storage name/, JSON.stringify(bad));
+    assert.throws(
+      () => storage.zipPath(bad),
+      /Invalid storage name/,
+      JSON.stringify(bad),
+    );
   }
 });
 

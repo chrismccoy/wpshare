@@ -28,12 +28,16 @@ const loginUserLimiter = createRateLimiter({
   windowMs: RATE_LIMIT_WINDOW_MS,
   max: LOGIN_USER_RATE_LIMIT_MAX,
   failuresOnly: true,
-  keyFor: (req) => `user:${String(req.body?.username ?? "").trim().toLowerCase()}`,
+  keyFor: (req) =>
+    `user:${String(req.body?.username ?? "")
+      .trim()
+      .toLowerCase()}`,
 });
 
 router.use("/admin", noStore);
 
-const pageUrl = (page) => (page === 1 ? DASHBOARD_PATH : `${DASHBOARD_PATH}/page/${page}`);
+const pageUrl = (page) =>
+  page === 1 ? DASHBOARD_PATH : `${DASHBOARD_PATH}/page/${page}`;
 
 const parsePageParam = (param) => {
   if (param === undefined) return 1;
@@ -46,26 +50,32 @@ router.get("/admin/login", withCsrfToken, (req, res) => {
   res.render("admin/login", { error: null });
 });
 
-router.post("/admin/login", loginLimiter, loginUserLimiter, withCsrfToken, (req, res, next) => {
-  const { username = "", password = "" } = req.body;
+router.post(
+  "/admin/login",
+  loginLimiter,
+  loginUserLimiter,
+  withCsrfToken,
+  (req, res, next) => {
+    const { username = "", password = "" } = req.body;
 
-  const userMatch = timingSafeStringEqual(username, ADMIN_USERNAME);
-  const passMatch = timingSafeStringEqual(password, ADMIN_PASSWORD);
+    const userMatch = timingSafeStringEqual(username, ADMIN_USERNAME);
+    const passMatch = timingSafeStringEqual(password, ADMIN_PASSWORD);
 
-  if (!userMatch || !passMatch) {
-    return res.status(401).render("admin/login", {
-      error: "Invalid username or password.",
+    if (!userMatch || !passMatch) {
+      return res.status(401).render("admin/login", {
+        error: "Invalid username or password.",
+      });
+    }
+
+    const { csrfId } = req.session;
+    req.session.regenerate((err) => {
+      if (err) return next(err);
+      req.session.isAdmin = true;
+      req.session.csrfId = csrfId;
+      res.redirect(DASHBOARD_PATH);
     });
-  }
-
-  const { csrfId } = req.session;
-  req.session.regenerate((err) => {
-    if (err) return next(err);
-    req.session.isAdmin = true;
-    req.session.csrfId = csrfId;
-    res.redirect(DASHBOARD_PATH);
-  });
-});
+  },
+);
 
 router.post("/admin/logout", requireAdmin, (req, res, next) => {
   req.session.destroy((err) => {
@@ -77,15 +87,22 @@ router.post("/admin/logout", requireAdmin, (req, res, next) => {
 
 const renderDashboard = async (req, res) => {
   const page = parsePageParam(req.params.page);
-  if (req.params.page !== undefined && page === 1) return res.redirect(301, pageUrl(1));
+  if (req.params.page !== undefined && page === 1)
+    return res.redirect(301, pageUrl(1));
 
-  const { packages, total, totalPages } = await packageService.listPackages(page);
+  const { packages, total, totalPages } =
+    await packageService.listPackages(page);
   if (page > Math.max(totalPages, 1)) throw new NotFoundError();
   res.render("admin/dashboard", { packages, total, page, totalPages, pageUrl });
 };
 
 router.get(DASHBOARD_PATH, requireAdmin, withCsrfToken, renderDashboard);
-router.get(`${DASHBOARD_PATH}/page/:page`, requireAdmin, withCsrfToken, renderDashboard);
+router.get(
+  `${DASHBOARD_PATH}/page/:page`,
+  requireAdmin,
+  withCsrfToken,
+  renderDashboard,
+);
 
 router.delete("/admin/packages", requireAdmin, async (req, res) => {
   await packageService.deleteAll();

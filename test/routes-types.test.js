@@ -6,7 +6,8 @@ const app = require("../server");
 const { db } = require("../lib/infra/db");
 const { makeZip } = require("./helpers/makeZip");
 
-const PLUGIN_SRC = "<?php\n/**\n * Plugin Name: pdf-package\n * Description: Works with PDFs\n */\n";
+const PLUGIN_SRC =
+  "<?php\n/**\n * Plugin Name: pdf-package\n * Description: Works with PDFs\n */\n";
 
 let agent;
 let token;
@@ -33,7 +34,10 @@ const THEME_CSS = "/*\nTheme Name: Twenty Five\nVersion: 1.0\n*/";
 const keyOf = (url) => url.split("/").pop();
 
 test("theme upload lives under /t and wrong prefix redirects", async () => {
-  const themeUrl = await upload([{ name: "style.css", data: THEME_CSS }], "t.zip");
+  const themeUrl = await upload(
+    [{ name: "style.css", data: THEME_CSS }],
+    "t.zip",
+  );
   assert.match(themeUrl, /^\/t\/\w{8}$/);
   const themePage = await agent.get(themeUrl);
   assert.strictEqual(themePage.status, 200);
@@ -44,7 +48,10 @@ test("theme upload lives under /t and wrong prefix redirects", async () => {
   assert.strictEqual(themeWrong.status, 301);
   assert.strictEqual(themeWrong.headers.location, themeUrl);
 
-  const pluginUrl = await upload([{ name: "p.php", data: PLUGIN_SRC }], "p.zip");
+  const pluginUrl = await upload(
+    [{ name: "p.php", data: PLUGIN_SRC }],
+    "p.zip",
+  );
   const wrong = await agent.get(pluginUrl.replace("/p/", "/t/"));
   assert.strictEqual(wrong.status, 301);
   assert.strictEqual(wrong.headers.location, pluginUrl);
@@ -60,12 +67,14 @@ test("share page shows type label and composer note", async () => {
       { name: "p/composer.json", data: "{}" },
       { name: "p/vendor/a.php", data: "x" },
     ],
-    "p.zip"
+    "p.zip",
   );
   const page = await agent.get(url);
   assert.ok(page.text.includes("Uploaded just now • WordPress plugin"));
   assert.ok(page.text.includes("vendor/ removed. Run <code"));
-  assert.ok(page.text.includes("composer install</code> to restore dependencies."));
+  assert.ok(
+    page.text.includes("composer install</code> to restore dependencies."),
+  );
   assert.ok(!page.text.includes("npm install"));
 });
 
@@ -76,7 +85,7 @@ test("share page shows npm note when node_modules removed", async () => {
       { name: "p/package.json", data: "{}" },
       { name: "p/node_modules/x/i.js", data: "x" },
     ],
-    "p.zip"
+    "p.zip",
   );
   const page = await agent.get(url);
   assert.ok(page.text.includes("node_modules/ removed. Run <code"));
@@ -86,8 +95,13 @@ test("share page shows npm note when node_modules removed", async () => {
 
 test("header HTML is escaped on share page and admin list", async () => {
   const url = await upload(
-    [{ name: "p.php", data: "<?php\n// Plugin Name: <script>alert(1)</script>\n" }],
-    "p.zip"
+    [
+      {
+        name: "p.php",
+        data: "<?php\n// Plugin Name: <script>alert(1)</script>\n",
+      },
+    ],
+    "p.zip",
   );
   const page = await agent.get(url);
   assert.ok(!page.text.includes("<script>alert(1)</script>"));
@@ -105,20 +119,34 @@ test("header HTML is escaped on share page and admin list", async () => {
 
 test("expired key under wrong prefix is 404, not redirect", async () => {
   const url = await upload([{ name: "p.php", data: PLUGIN_SRC }], "p.zip");
-  await db("packages").where("key", keyOf(url)).update({ expires_at: Date.now() - 1000 });
-  const wrong = await agent.get(url.replace("/p/", "/t/")).set("Accept", "application/json");
+  await db("packages")
+    .where("key", keyOf(url))
+    .update({ expires_at: Date.now() - 1000 });
+  const wrong = await agent
+    .get(url.replace("/p/", "/t/"))
+    .set("Accept", "application/json");
   assert.strictEqual(wrong.status, 404);
-  const wrongZip = await agent.get(`${url.replace("/p/", "/t/")}.zip`).set("Accept", "application/json");
+  const wrongZip = await agent
+    .get(`${url.replace("/p/", "/t/")}.zip`)
+    .set("Accept", "application/json");
   assert.strictEqual(wrongZip.status, 404);
-  const missing = await agent.get("/t/zzzzzzzz").set("Accept", "application/json");
+  const missing = await agent
+    .get("/t/zzzzzzzz")
+    .set("Accept", "application/json");
   assert.strictEqual(missing.status, 404);
 });
 
 const NOINDEX_META = '<meta name="robots" content="noindex" />';
 
 test("share URLs for every type send X-Robots-Tag noindex, including redirects and 404s", async () => {
-  const pluginUrl = await upload([{ name: "p.php", data: PLUGIN_SRC }], "p.zip");
-  const themeUrl = await upload([{ name: "style.css", data: THEME_CSS }], "t.zip");
+  const pluginUrl = await upload(
+    [{ name: "p.php", data: PLUGIN_SRC }],
+    "p.zip",
+  );
+  const themeUrl = await upload(
+    [{ name: "style.css", data: THEME_CSS }],
+    "t.zip",
+  );
   const urls = [
     pluginUrl,
     `${pluginUrl}.zip`,
@@ -148,8 +176,14 @@ test("share URLs for every type send X-Robots-Tag noindex, including redirects a
 });
 
 test("share pages carry the robots noindex meta tag", async () => {
-  const pluginUrl = await upload([{ name: "p.php", data: PLUGIN_SRC }], "p.zip");
-  const themeUrl = await upload([{ name: "style.css", data: THEME_CSS }], "t.zip");
+  const pluginUrl = await upload(
+    [{ name: "p.php", data: PLUGIN_SRC }],
+    "p.zip",
+  );
+  const themeUrl = await upload(
+    [{ name: "style.css", data: THEME_CSS }],
+    "t.zip",
+  );
   for (const url of [pluginUrl, themeUrl]) {
     const res = await request(app).get(url);
     assert.strictEqual(res.status, 200);
@@ -186,10 +220,11 @@ test("admin pages send no-store and noindex", async () => {
   const redirect = await fresh.get("/admin");
   assert.strictEqual(redirect.status, 302);
 
-  const login = await fresh
-    .post("/admin/login")
-    .type("form")
-    .send({ username: "admin", password: "test-admin-password", _csrf: freshToken });
+  const login = await fresh.post("/admin/login").type("form").send({
+    username: "admin",
+    password: "test-admin-password",
+    _csrf: freshToken,
+  });
   assert.strictEqual(login.status, 302);
 
   const dashboard = await fresh.get("/admin");
@@ -203,7 +238,15 @@ test("admin pages send no-store and noindex", async () => {
   const unknown = await fresh.get("/admin/nope");
   assert.strictEqual(unknown.status, 404);
 
-  for (const res of [loginPage, failed, redirect, login, dashboard, missingPage, unknown]) {
+  for (const res of [
+    loginPage,
+    failed,
+    redirect,
+    login,
+    dashboard,
+    missingPage,
+    unknown,
+  ]) {
     assert.strictEqual(res.headers["cache-control"], "no-store", res.req.path);
     assert.strictEqual(res.headers["x-robots-tag"], "noindex", res.req.path);
   }

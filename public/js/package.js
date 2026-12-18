@@ -47,21 +47,26 @@
     if (!activePane) return;
     currentPath = path;
 
-    panes.forEach((pane) => pane.classList.toggle("active", pane === activePane));
-    treeFiles.forEach((btn) => btn.classList.toggle("active", btn.dataset.path === path));
+    panes.forEach((pane) =>
+      pane.classList.toggle("active", pane === activePane),
+    );
+    treeFiles.forEach((btn) =>
+      btn.classList.toggle("active", btn.dataset.path === path),
+    );
 
     const isText = activePane.dataset.preview === "text";
     breadcrumb.textContent = path;
     langBadge.textContent = activePane.dataset.lang;
     lineCount.textContent = isText ? `${activePane.dataset.lines} lines` : "—";
     if (encodingBadge) {
-      encodingBadge.textContent = activePane.dataset.encoding || encodingBadge.dataset.default;
+      encodingBadge.textContent =
+        activePane.dataset.encoding || encodingBadge.dataset.default;
     }
     setPreviewable(isText);
 
     const coveredTo = Math.max(
       header.getBoundingClientRect().bottom,
-      packageBar.getBoundingClientRect().bottom
+      packageBar.getBoundingClientRect().bottom,
     );
     if (viewer.getBoundingClientRect().top < coveredTo) {
       viewer.scrollIntoView({ block: "start" });
@@ -76,7 +81,10 @@
   };
 
   const flashButton = (btn, message) => {
-    const state = flashState.get(btn) ?? { original: btn.textContent, timer: null };
+    const state = flashState.get(btn) ?? {
+      original: btn.textContent,
+      timer: null,
+    };
     btn.textContent = message;
     btn.classList.add("text-emerald-300");
 
@@ -94,7 +102,10 @@
     toast.classList.remove("hidden-toast");
 
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.add("hidden-toast"), TOAST_MS);
+    toastTimer = setTimeout(
+      () => toast.classList.add("hidden-toast"),
+      TOAST_MS,
+    );
   };
 
   const copyText = (text, btn, ok, failed) => {
@@ -105,9 +116,11 @@
       .catch(() => flashButton(btn, failed));
   };
 
-  const copyCurrent = () => copyText(getRawText(currentPath), copyFileBtn, "✓ Copied", "Copy failed");
+  const copyCurrent = () =>
+    copyText(getRawText(currentPath), copyFileBtn, "✓ Copied", "Copy failed");
 
-  const copyUrl = () => copyText(copyLinkBtn.dataset.shareUrl, copyLinkBtn, "✓ COPIED", "FAILED");
+  const copyUrl = () =>
+    copyText(copyLinkBtn.dataset.shareUrl, copyLinkBtn, "✓ COPIED", "FAILED");
 
   const showRaw = () => {
     const text = getRawText(currentPath);
@@ -123,7 +136,10 @@
     const zipUrl = downloadBtn.dataset.zipUrl;
     try {
       const res = await fetch(zipUrl, { method: "HEAD" });
-      if (!res.ok) return showToast("Download unavailable: the zip is missing or expired.");
+      if (!res.ok)
+        return showToast(
+          "Download unavailable: the zip is missing or expired.",
+        );
     } catch {
       return showToast("Download failed. Check your connection and try again.");
     }

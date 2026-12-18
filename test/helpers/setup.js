@@ -10,7 +10,19 @@ process.env.ADMIN_USERNAME = "admin";
 process.env.ADMIN_PASSWORD = "test-admin-password";
 process.env.DB_PATH = `${tmpDir}/db.sqlite`;
 process.env.UPLOAD_DIR = `${tmpDir}/uploads`;
-for (const name of ["SITE_NAME", "SITE_TAGLINE", "HERO_EYEBROW_ENABLED", "HERO_EYEBROW", "HERO_TITLE", "HERO_TITLE_GRADIENT", "HERO_INTRO", "DISPLAY_TIME_ZONE", "LOG_LEVEL", "TRUST_PROXY", "ADMIN_ALLOWED_IPS"]) {
+for (const name of [
+  "SITE_NAME",
+  "SITE_TAGLINE",
+  "HERO_EYEBROW_ENABLED",
+  "HERO_EYEBROW",
+  "HERO_TITLE",
+  "HERO_TITLE_GRADIENT",
+  "HERO_INTRO",
+  "DISPLAY_TIME_ZONE",
+  "LOG_LEVEL",
+  "TRUST_PROXY",
+  "ADMIN_ALLOWED_IPS",
+]) {
   process.env[name] = "";
 }
 // Uploading packages is limited to ADMIN_ALLOWED_IPS, so in-process tests run from an

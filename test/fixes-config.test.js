@@ -17,23 +17,34 @@ const VALID = {
 
 const freshLoad = () => {
   for (const id of Object.keys(require.cache)) {
-    if (id.startsWith(path.join(ROOT, "config") + path.sep)) delete require.cache[id];
+    if (id.startsWith(path.join(ROOT, "config") + path.sep))
+      delete require.cache[id];
   }
   return require("../config/load");
 };
 
 test("bug 1: production refuses to start without PUBLIC_URL", () => {
   const { loadConfig } = freshLoad();
-  assert.throws(() => loadConfig({ ...VALID, NODE_ENV: "production" }), /PUBLIC_URL/);
+  assert.throws(
+    () => loadConfig({ ...VALID, NODE_ENV: "production" }),
+    /PUBLIC_URL/,
+  );
   assert.doesNotThrow(() =>
-    loadConfig({ ...VALID, NODE_ENV: "production", PUBLIC_URL: "https://share.example.com" })
+    loadConfig({
+      ...VALID,
+      NODE_ENV: "production",
+      PUBLIC_URL: "https://share.example.com",
+    }),
   );
   assert.doesNotThrow(() => loadConfig(VALID));
 });
 
 test("bug 8: ADMIN_PASSWORD needs a minimum length", () => {
   const { loadConfig } = freshLoad();
-  assert.throws(() => loadConfig({ ...VALID, ADMIN_PASSWORD: "pw" }), /ADMIN_PASSWORD/);
+  assert.throws(
+    () => loadConfig({ ...VALID, ADMIN_PASSWORD: "pw" }),
+    /ADMIN_PASSWORD/,
+  );
   assert.doesNotThrow(() => loadConfig(VALID));
 });
 
@@ -42,7 +53,12 @@ test("bug 41: DISPLAY_TIME_ZONE falls back to UTC when the runtime reports no zo
   function NoZone(locale, options) {
     const real = new Original(locale, options);
     if (options?.timeZone) return real;
-    return { resolvedOptions: () => ({ ...real.resolvedOptions(), timeZone: undefined }) };
+    return {
+      resolvedOptions: () => ({
+        ...real.resolvedOptions(),
+        timeZone: undefined,
+      }),
+    };
   }
   Intl.DateTimeFormat = NoZone;
   try {
@@ -57,12 +73,18 @@ test("bug 41: DISPLAY_TIME_ZONE falls back to UTC when the runtime reports no zo
 
 test("bug 42: zip and preview limits are cross-checked", () => {
   const { loadConfig } = freshLoad();
-  assert.throws(() => loadConfig({ ...VALID, MAX_ZIP_ENTRIES: "60000" }), /MAX_ZIP_ENTRIES/);
   assert.throws(
-    () => loadConfig({ ...VALID, MAX_PREVIEW_MB: "3", MAX_PREVIEW_TOTAL_MB: "2" }),
-    /MAX_PREVIEW_TOTAL_MB/
+    () => loadConfig({ ...VALID, MAX_ZIP_ENTRIES: "60000" }),
+    /MAX_ZIP_ENTRIES/,
   );
-  assert.doesNotThrow(() => loadConfig({ ...VALID, MAX_PREVIEW_MB: "2", MAX_PREVIEW_TOTAL_MB: "2" }));
+  assert.throws(
+    () =>
+      loadConfig({ ...VALID, MAX_PREVIEW_MB: "3", MAX_PREVIEW_TOTAL_MB: "2" }),
+    /MAX_PREVIEW_TOTAL_MB/,
+  );
+  assert.doesNotThrow(() =>
+    loadConfig({ ...VALID, MAX_PREVIEW_MB: "2", MAX_PREVIEW_TOTAL_MB: "2" }),
+  );
 });
 
 test("bug 47: requireOneOf reports the raw value", () => {
@@ -99,17 +121,26 @@ test("bug 48: dotenv is loaded once", () => {
 });
 
 test("bug 22: every `npm run` in package.json names an existing script", () => {
-  const { scripts } = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  const { scripts } = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
+  );
   for (const [name, command] of Object.entries(scripts)) {
     for (const [, target] of command.matchAll(/npm run ([\w:-]+)/g)) {
-      assert.ok(scripts[target], `script "${name}" runs missing script "${target}"`);
+      assert.ok(
+        scripts[target],
+        `script "${name}" runs missing script "${target}"`,
+      );
     }
   }
 });
 
 test("bug 23: db:reset deletes the DB_PATH the app uses, loaded through .env", () => {
-  const { scripts } = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
-  const expression = /node -e "(.*?)" &&/.exec(scripts["db:reset"].replace(/\\"/g, '"'))[1];
+  const { scripts } = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
+  );
+  const expression = /node -e "(.*?)" &&/.exec(
+    scripts["db:reset"].replace(/\\"/g, '"'),
+  )[1];
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wpshare-reset-"));
   try {
@@ -122,7 +153,10 @@ test("bug 23: db:reset deletes the DB_PATH the app uses, loaded through .env", (
 
     const env = { ...process.env };
     delete env.DB_PATH;
-    const script = expression.replace(/'\.\/config\/db'/, JSON.stringify(path.join(ROOT, "config", "db")));
+    const script = expression.replace(
+      /'\.\/config\/db'/,
+      JSON.stringify(path.join(ROOT, "config", "db")),
+    );
     execFileSync(process.execPath, ["-e", script], { cwd: dir, env });
 
     assert.ok(!fs.existsSync(target), "configured database should be deleted");
@@ -172,7 +206,10 @@ test("bug 50: packages has an index on created_at", async () => {
       const info = await db.raw(`PRAGMA index_info(${JSON.stringify(name)})`);
       columns.push(info.map((c) => c.name).join(","));
     }
-    assert.ok(columns.includes("created_at"), `indexes: ${columns.join(" | ")}`);
+    assert.ok(
+      columns.includes("created_at"),
+      `indexes: ${columns.join(" | ")}`,
+    );
   } finally {
     await db.destroy();
     fs.rmSync(dir, { recursive: true, force: true });

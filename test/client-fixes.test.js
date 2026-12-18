@@ -4,7 +4,8 @@ const { test } = require("node:test");
 const assert = require("node:assert");
 const { JSDOM, VirtualConsole } = require("jsdom");
 
-const source = (...parts) => fs.readFileSync(path.join(__dirname, "..", ...parts), "utf8");
+const source = (...parts) =>
+  fs.readFileSync(path.join(__dirname, "..", ...parts), "utf8");
 
 const ADMIN_JS = source("public", "js", "admin.js");
 const UPLOAD_JS = source("public", "js", "upload.js");
@@ -18,7 +19,9 @@ const afterFade = () => sleep(300);
 const withTimeout = (promise, ms = 2000) =>
   Promise.race([
     promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error(`timed out after ${ms}ms`)), ms)),
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`timed out after ${ms}ms`)), ms),
+    ),
   ]);
 
 const page = (body, { head = "", bodyAttrs = "" } = {}) => {
@@ -27,7 +30,7 @@ const page = (body, { head = "", bodyAttrs = "" } = {}) => {
   virtualConsole.on("jsdomError", (err) => errors.push(err));
   const dom = new JSDOM(
     `<!doctype html><html><head>${head}</head><body ${bodyAttrs}>${body}</body></html>`,
-    { runScripts: "outside-only", url: "http://localhost/", virtualConsole }
+    { runScripts: "outside-only", url: "http://localhost/", virtualConsole },
   );
   return { window: dom.window, errors };
 };
@@ -55,7 +58,13 @@ const loadAdmin = (opts, route) => {
   };
   window.eval(ADMIN_JS);
   const doc = window.document;
-  return { window, doc, errors, calls, trash: doc.getElementById("trashAllBtn") };
+  return {
+    window,
+    doc,
+    errors,
+    calls,
+    trash: doc.getElementById("trashAllBtn"),
+  };
 };
 
 const deferred = () => {
@@ -64,13 +73,19 @@ const deferred = () => {
   return { promise, resolve };
 };
 
-const navigationErrors = (errors) => errors.filter((e) => /navigation/i.test(e.message));
-const otherErrors = (errors) => errors.filter((e) => !/navigation/i.test(e.message));
+const navigationErrors = (errors) =>
+  errors.filter((e) => /navigation/i.test(e.message));
+const otherErrors = (errors) =>
+  errors.filter((e) => !/navigation/i.test(e.message));
 
 test("bug 25: a delete that finishes after 'Trash all' does not show '-1 total'", async () => {
   const pending = deferred();
-  const { doc, errors, calls, trash } = loadAdmin({ total: 2, ids: [5, 6] }, (url) =>
-    url === "/admin/packages/5" ? pending.promise : Promise.resolve({ ok: true, status: 204 })
+  const { doc, errors, calls, trash } = loadAdmin(
+    { total: 2, ids: [5, 6] },
+    (url) =>
+      url === "/admin/packages/5"
+        ? pending.promise
+        : Promise.resolve({ ok: true, status: 204 }),
   );
   const btn = doc.querySelector('.delete-btn[data-id="5"]');
   btn.click();
@@ -85,26 +100,38 @@ test("bug 25: a delete that finishes after 'Trash all' does not show '-1 total'"
   await withTimeout(pending.promise);
   await afterFade();
   assert.strictEqual(doc.getElementById("packageCount").textContent, "0 total");
-  assert.deepStrictEqual(errors.map((e) => e.message), []);
+  assert.deepStrictEqual(
+    errors.map((e) => e.message),
+    [],
+  );
 });
 
 test("bug 25: a row fade that ends after 'Trash all' does not throw", async () => {
-  const { doc, errors, trash } = loadAdmin({ total: 1, ids: [5] }, async () => ({
-    ok: true,
-    status: 204,
-  }));
+  const { doc, errors, trash } = loadAdmin(
+    { total: 1, ids: [5] },
+    async () => ({
+      ok: true,
+      status: 204,
+    }),
+  );
   const btn = doc.querySelector('.delete-btn[data-id="5"]');
   btn.click();
   btn.click();
-  await flush(); 
+  await flush();
   trash.click();
   trash.click();
-  await flush(); 
+  await flush();
   assert.strictEqual(doc.querySelector("[data-package-table]"), null);
   await afterFade();
-  assert.deepStrictEqual(errors.map((e) => e.message), []);
+  assert.deepStrictEqual(
+    errors.map((e) => e.message),
+    [],
+  );
   assert.strictEqual(doc.getElementById("packageCount").textContent, "0 total");
-  assert.strictEqual(doc.body.textContent.match(/No packages yet\./g).length, 1);
+  assert.strictEqual(
+    doc.body.textContent.match(/No packages yet\./g).length,
+    1,
+  );
 });
 
 test("bug 26: deleting the last row on a page does not claim there are no packages", async () => {
@@ -118,9 +145,19 @@ test("bug 26: deleting the last row on a page does not claim there are no packag
   await flush();
   await afterFade();
   assert.strictEqual(doc.getElementById("packageCount").textContent, "2 total");
-  assert.ok(!doc.body.textContent.includes("No packages yet."), "false empty state shown");
-  assert.strictEqual(navigationErrors(errors).length, 1, "expected a page load");
-  assert.deepStrictEqual(otherErrors(errors).map((e) => e.message), []);
+  assert.ok(
+    !doc.body.textContent.includes("No packages yet."),
+    "false empty state shown",
+  );
+  assert.strictEqual(
+    navigationErrors(errors).length,
+    1,
+    "expected a page load",
+  );
+  assert.deepStrictEqual(
+    otherErrors(errors).map((e) => e.message),
+    [],
+  );
 });
 
 test("bug 26: deleting the very last package still shows the empty state", async () => {
@@ -134,7 +171,10 @@ test("bug 26: deleting the very last package still shows the empty state", async
   await flush();
   await afterFade();
   assert.ok(doc.body.textContent.includes("No packages yet."));
-  assert.deepStrictEqual(errors.map((e) => e.message), []);
+  assert.deepStrictEqual(
+    errors.map((e) => e.message),
+    [],
+  );
 });
 
 test("bug 27: a failed delete drops the confirm background and restores the hover class", async () => {
@@ -145,12 +185,21 @@ test("bug 27: a failed delete drops the confirm background and restores the hove
     }));
     const btn = which === "row" ? doc.querySelector(".delete-btn") : trash;
     btn.click();
-    assert.ok(btn.classList.contains("bg-red-500/10"), `${which}: confirm styling applied`);
+    assert.ok(
+      btn.classList.contains("bg-red-500/10"),
+      `${which}: confirm styling applied`,
+    );
     btn.click();
     await flush();
     assert.strictEqual(btn.disabled, false, which);
-    assert.ok(!btn.classList.contains("bg-red-500/10"), `${which}: confirm background kept`);
-    assert.ok(btn.classList.contains("hover:bg-red-500/10"), `${which}: hover class missing`);
+    assert.ok(
+      !btn.classList.contains("bg-red-500/10"),
+      `${which}: confirm background kept`,
+    );
+    assert.ok(
+      btn.classList.contains("hover:bg-red-500/10"),
+      `${which}: hover class missing`,
+    );
   }
 });
 
@@ -262,7 +311,10 @@ test("bug 29: the upload request has a timeout, so the timeout handler can fire"
   doc.getElementById("submitBtn").click();
   assert.strictEqual(FakeXhr.instances.length, 1);
   const { timeout } = FakeXhr.instances[0];
-  assert.ok(Number.isFinite(timeout) && timeout > 0, `request.timeout is ${timeout}`);
+  assert.ok(
+    Number.isFinite(timeout) && timeout > 0,
+    `request.timeout is ${timeout}`,
+  );
 });
 
 test("bug 30: a missing wpshareFiles global shows a load error instead of throwing", () => {
@@ -276,13 +328,19 @@ test("bug 30: a missing wpshareFiles global shows a load error instead of throwi
 });
 
 test("bug 30: a missing data-max-bytes is reported instead of skipping the size check", () => {
-  const { window, doc, thrown } = loadUploadPage({ bodyAttrs: 'data-upload-url="/upload"' });
+  const { window, doc, thrown } = loadUploadPage({
+    bodyAttrs: 'data-upload-url="/upload"',
+  });
   assert.strictEqual(thrown, null, thrown && thrown.message);
   const error = doc.getElementById("error");
   assert.ok(!error.classList.contains("hidden"), "no error shown");
   assert.match(error.textContent, /reload/i);
   dropFile(window, "big.zip", 5000);
-  assert.strictEqual(doc.getElementById("submitBtn").disabled, true, "oversize file accepted");
+  assert.strictEqual(
+    doc.getElementById("submitBtn").disabled,
+    true,
+    "oversize file accepted",
+  );
 });
 
 test("bug 31: a 403 on upload tells the user to reload the page", () => {
@@ -340,11 +398,18 @@ test("bug 32: links between files work when another <pre> comes before the viewe
   window.eval(PACKAGE_JS);
   const doc = window.document;
   const link = doc.querySelector("a[data-path]");
-  const click = new window.MouseEvent("click", { bubbles: true, cancelable: true });
+  const click = new window.MouseEvent("click", {
+    bubbles: true,
+    cancelable: true,
+  });
   link.dispatchEvent(click);
   assert.strictEqual(click.defaultPrevented, true, "link was followed");
   assert.strictEqual(doc.getElementById("breadcrumb").textContent, "b.php");
-  assert.ok(doc.querySelector('.file-pane[data-path="b.php"]').classList.contains("active"));
+  assert.ok(
+    doc
+      .querySelector('.file-pane[data-path="b.php"]')
+      .classList.contains("active"),
+  );
   assert.deepStrictEqual(errors, []);
 });
 

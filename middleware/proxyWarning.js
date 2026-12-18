@@ -7,7 +7,7 @@ const createProxyWarning = ({ trustProxy, logger }) => {
       logger.warn(
         "Received X-Forwarded-For but TRUST_PROXY is 0: every client shares the proxy's IP, " +
           "so rate limits apply to all visitors together. Set TRUST_PROXY to the number of " +
-          "proxies in front of the app."
+          "proxies in front of the app.",
       );
     }
     next();

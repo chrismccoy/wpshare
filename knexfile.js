@@ -25,7 +25,9 @@ const buildKnexConfig = () => {
         ];
         const runNext = (index) => {
           if (index === pragmas.length) return done(null, conn);
-          conn.run(pragmas[index], (err) => (err ? done(err, conn) : runNext(index + 1)));
+          conn.run(pragmas[index], (err) =>
+            err ? done(err, conn) : runNext(index + 1),
+          );
         };
         runNext(0);
       },

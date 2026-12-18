@@ -4,8 +4,6 @@ const { DuplicateKeyError } = require("../lib/errors");
 
 const TABLE = "packages";
 
-
-
 const parseDbTime = (value) => {
   if (value instanceof Date) return value;
   if (typeof value === "string" && !/(Z|[+-]\d\d:?\d\d)$/.test(value)) {
@@ -48,9 +46,11 @@ const toRow = (fields) => ({
   expires_at: fields.expiresAt,
 });
 
-const findByKey = async (key) => toPackage(await db(TABLE).where("key", key).first());
+const findByKey = async (key) =>
+  toPackage(await db(TABLE).where("key", key).first());
 
-const findById = async (id) => toPackage(await db(TABLE).where("id", id).first());
+const findById = async (id) =>
+  toPackage(await db(TABLE).where("id", id).first());
 
 const insert = async (fields) => {
   try {

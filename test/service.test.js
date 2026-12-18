@@ -13,7 +13,8 @@ const { NotFoundError, ValidationError } = require("../lib/errors");
 before(() => ready);
 after(() => db.destroy());
 
-const PLUGIN = "<?php\n/**\n * Plugin Name: pdf-package\n * Description: Does pdfs\n * Version: 1.2.0\n */\n";
+const PLUGIN =
+  "<?php\n/**\n * Plugin Name: pdf-package\n * Description: Does pdfs\n * Version: 1.2.0\n */\n";
 
 const pdfZip = () =>
   makeZip([
@@ -21,7 +22,8 @@ const pdfZip = () =>
     { name: "pdf/scripts/v.py", data: Buffer.from("print(1)\n") },
   ]);
 
-const plainZip = () => makeZip([{ name: "hello.php", data: Buffer.from(PLUGIN) }]);
+const plainZip = () =>
+  makeZip([{ name: "hello.php", data: Buffer.from(PLUGIN) }]);
 
 const make = (buffer = plainZip(), originalName = "x.zip", expiry = "7d") =>
   service.createPackage({ buffer, originalName, expiry });
@@ -48,7 +50,12 @@ test("createPackage stores and finds", async () => {
 
 test("zip without a header is rejected", async () => {
   const buffer = makeZip([{ name: "readme.txt", data: "hi" }]);
-  await assert.rejects(make(buffer, "my-thing.zip"), (err) => err instanceof ValidationError && /No WordPress plugin or theme header found/.test(err.message));
+  await assert.rejects(
+    make(buffer, "my-thing.zip"),
+    (err) =>
+      err instanceof ValidationError &&
+      /No WordPress plugin or theme header found/.test(err.message),
+  );
 });
 
 test("rejects bad expiry", async () => {
@@ -67,7 +74,9 @@ test("never expiry survives deleteExpired", async () => {
 
 test("expired package is deleted on access", async () => {
   const pkg = await make();
-  await db("packages").where("id", pkg.id).update({ expires_at: Date.now() - 1 });
+  await db("packages")
+    .where("id", pkg.id)
+    .update({ expires_at: Date.now() - 1 });
   await assert.rejects(service.findLiveByKey(pkg.key), NotFoundError);
   assert.ok(!fs.existsSync(storage.zipPath(pkg.storageName)));
 });
@@ -75,12 +84,16 @@ test("expired package is deleted on access", async () => {
 test("deletePackage removes row and dir", async () => {
   const pkg = await make();
   await service.deletePackage(pkg.id);
-  assert.strictEqual(await db("packages").where("id", pkg.id).first(), undefined);
+  assert.strictEqual(
+    await db("packages").where("id", pkg.id).first(),
+    undefined,
+  );
   assert.ok(!fs.existsSync(storage.zipPath(pkg.storageName)));
 });
 
 test("listPackages paginates", async () => {
-  for (const { id } of await db("packages").select("id")) await service.deletePackage(id);
+  for (const { id } of await db("packages").select("id"))
+    await service.deletePackage(id);
   for (let i = 0; i < 3; i++) await make();
   const page = await service.listPackages(1, 2);
   assert.strictEqual(page.packages.length, 2);
@@ -92,14 +105,29 @@ test("listPackages orders same-second packages newest first by id", async () => 
   const a = await make();
   const b = await make();
   const c = await make();
-  await db("packages").whereIn("id", [a.id, b.id, c.id]).update({ created_at: "2030-01-01 00:00:00" });
+  await db("packages")
+    .whereIn("id", [a.id, b.id, c.id])
+    .update({ created_at: "2030-01-01 00:00:00" });
   const { packages } = await service.listPackages(1, 3);
-  assert.deepStrictEqual(packages.map((s) => s.id), [c.id, b.id, a.id]);
+  assert.deepStrictEqual(
+    packages.map((s) => s.id),
+    [c.id, b.id, a.id],
+  );
 });
 
 test("listPackages rejects invalid paging", async () => {
-  for (const [page, perPage] of [[0, 20], [1.5, 20], ["2", 20], [1, 0], [1, -5]]) {
-    await assert.rejects(service.listPackages(page, perPage), RangeError, `${page}/${perPage}`);
+  for (const [page, perPage] of [
+    [0, 20],
+    [1.5, 20],
+    ["2", 20],
+    [1, 0],
+    [1, -5],
+  ]) {
+    await assert.rejects(
+      service.listPackages(page, perPage),
+      RangeError,
+      `${page}/${perPage}`,
+    );
   }
 });
 
@@ -109,7 +137,11 @@ test("createPackage rolls back storage when every key attempt collides", async (
   const packageRepository = require("../repositories/package");
   const { DuplicateKeyError } = require("../lib/errors");
   const { UPLOAD_DIR, MAX_KEY_ATTEMPTS } = require("../config");
-  const storedDirs = () => fs.readdirSync(UPLOAD_DIR).filter((name) => name !== "tmp").sort();
+  const storedDirs = () =>
+    fs
+      .readdirSync(UPLOAD_DIR)
+      .filter((name) => name !== "tmp")
+      .sort();
 
   const before = storedDirs();
   const insert = mock.method(packageRepository, "insert", async () => {
@@ -118,7 +150,9 @@ test("createPackage rolls back storage when every key attempt collides", async (
   try {
     await assert.rejects(
       make(),
-      new RegExp(`Failed to generate unique key after ${MAX_KEY_ATTEMPTS} attempts`)
+      new RegExp(
+        `Failed to generate unique key after ${MAX_KEY_ATTEMPTS} attempts`,
+      ),
     );
     assert.strictEqual(insert.mock.callCount(), MAX_KEY_ATTEMPTS);
     const keys = insert.mock.calls.map((call) => call.arguments[0].key);
@@ -134,7 +168,11 @@ test("createPackage rolls back storage on any other insert error", async () => {
   const { mock } = require("node:test");
   const packageRepository = require("../repositories/package");
   const { UPLOAD_DIR } = require("../config");
-  const storedDirs = () => fs.readdirSync(UPLOAD_DIR).filter((name) => name !== "tmp").sort();
+  const storedDirs = () =>
+    fs
+      .readdirSync(UPLOAD_DIR)
+      .filter((name) => name !== "tmp")
+      .sort();
 
   const before = storedDirs();
   const insert = mock.method(packageRepository, "insert", async () => {
@@ -154,7 +192,8 @@ test("deleteAll removes every row and stored directory", async () => {
   const removed = await service.deleteAll();
   assert.ok(removed >= 3);
   assert.strictEqual(Number((await db("packages").count("id as c"))[0].c), 0);
-  for (const pkg of packages) assert.ok(!fs.existsSync(storage.zipPath(pkg.storageName)));
+  for (const pkg of packages)
+    assert.ok(!fs.existsSync(storage.zipPath(pkg.storageName)));
 });
 
 test("deleteAll on an empty table is a no-op", async () => {
@@ -167,7 +206,11 @@ test("createPackage stores type, header path, removed deps", async () => {
     { name: "p/composer.json", data: Buffer.from("{}") },
     { name: "p/vendor/a.php", data: Buffer.from("x") },
   ]);
-  const pkg = await service.createPackage({ buffer: zip, originalName: "p.zip", expiry: "7d" });
+  const pkg = await service.createPackage({
+    buffer: zip,
+    originalName: "p.zip",
+    expiry: "7d",
+  });
   const again = await service.findLiveByKey(pkg.key);
   assert.strictEqual(again.type, "plugin");
   assert.strictEqual(again.headerPath, "p.php");

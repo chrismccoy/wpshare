@@ -14,7 +14,8 @@ const ERROR_MAP = {
   },
   404: {
     heading: "Not Found",
-    message: "The plugin or theme you're looking for doesn't exist or has expired.",
+    message:
+      "The plugin or theme you're looking for doesn't exist or has expired.",
   },
   413: { heading: "File Too Large" },
   422: { heading: "Invalid Input" },
@@ -47,7 +48,8 @@ const defaultsFor = (statusCode) => {
 
 const respond = (req, res, statusCode, message) => {
   const defaults = defaultsFor(statusCode);
-  const body = statusCode === 404 ? defaults.message : message || defaults.message;
+  const body =
+    statusCode === 404 ? defaults.message : message || defaults.message;
 
   if (wantsJson(req)) {
     return res.status(statusCode).json({ error: body });
@@ -67,7 +69,8 @@ const createErrorHandler = ({ maxUploadBytes, logger = console }) => {
     if (res.headersSent) return next(err);
 
     if (isFileTooLarge(err)) return respond(req, res, 413, tooLargeMessage);
-    if (isFormTooLarge(err)) return respond(req, res, 413, FORM_TOO_LARGE_MESSAGE);
+    if (isFormTooLarge(err))
+      return respond(req, res, 413, FORM_TOO_LARGE_MESSAGE);
 
     if (err instanceof multer.MulterError) {
       return respond(req, res, 422, "Upload one .zip file using the form.");

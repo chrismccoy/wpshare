@@ -1,5 +1,6 @@
 (() => {
-  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? "";
+  const csrfToken =
+    document.querySelector('meta[name="csrf-token"]')?.content ?? "";
   const ROW_FADE_MS = 200;
 
   const enterConfirm = (btn) => {
@@ -40,8 +41,7 @@
     try {
       const { error } = await res.json();
       if (typeof error === "string" && error) return error;
-    } catch {
-    }
+    } catch {}
     return "Error";
   };
 

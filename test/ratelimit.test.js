@@ -37,7 +37,11 @@ test("POST /upload is limited to RATE_LIMIT_MAX requests per window", async () =
 
 test("createRateLimiter counts per keyFor value", () => {
   const { createRateLimiter } = require("../middleware/rateLimit");
-  const limiter = createRateLimiter({ windowMs: 60_000, max: 1, keyFor: (req) => req.user });
+  const limiter = createRateLimiter({
+    windowMs: 60_000,
+    max: 1,
+    keyFor: (req) => req.user,
+  });
   const res = { set: () => {} };
   const run = (user) => {
     let result;

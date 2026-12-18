@@ -51,19 +51,30 @@ const freePort = () =>
   });
 
 test("bug 16: a storage failure at start-up is logged and exits 1", async () => {
-  const blocker = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "wpshare-file-")), "not-a-dir");
+  const blocker = path.join(
+    fs.mkdtempSync(path.join(os.tmpdir(), "wpshare-file-")),
+    "not-a-dir",
+  );
   fs.writeFileSync(blocker, "x");
-  const { code, output } = await runServer({ UPLOAD_DIR: path.join(blocker, "uploads"), PORT: String(await freePort()) });
+  const { code, output } = await runServer({
+    UPLOAD_DIR: path.join(blocker, "uploads"),
+    PORT: String(await freePort()),
+  });
   assert.strictEqual(code, 1);
   assert.match(output, /Failed to start/);
-  assert.doesNotMatch(output, /UnhandledPromiseRejection|triggerUncaughtException/);
+  assert.doesNotMatch(
+    output,
+    /UnhandledPromiseRejection|triggerUncaughtException/,
+  );
 });
 
 test("bug 17: a port already in use is reported and exits 1", async () => {
   const busy = net.createServer();
   await new Promise((resolve) => busy.listen(0, "127.0.0.1", resolve));
   try {
-    const { code, output } = await runServer({ PORT: String(busy.address().port) });
+    const { code, output } = await runServer({
+      PORT: String(busy.address().port),
+    });
     assert.strictEqual(code, 1);
     assert.match(output, /EADDRINUSE/);
     assert.doesNotMatch(output, /App running/);
@@ -82,10 +93,13 @@ test("bug 49: the shutdown log line has no leading blank line", async () => {
           child.kill("SIGTERM");
         }
       },
-    }
+    },
   );
   assert.strictEqual(code, 0, output);
   assert.match(output, /SIGTERM received/);
   assert.doesNotMatch(output, /\n\nSIGTERM|^\nSIGTERM/m);
-  assert.ok(!output.trimEnd().split("\n").includes(""), `blank line in: ${JSON.stringify(output)}`);
+  assert.ok(
+    !output.trimEnd().split("\n").includes(""),
+    `blank line in: ${JSON.stringify(output)}`,
+  );
 });

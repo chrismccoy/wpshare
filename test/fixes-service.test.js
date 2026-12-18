@@ -47,18 +47,26 @@ test("bug 11: deleteAll keeps a package inserted while it runs", async () => {
   await db("packages").del();
   await make();
   let late;
-  const hook = (original) => async (...args) => {
-    const result = await original(...args);
-    if (!late) late = await make();
-    return result;
-  };
+  const hook =
+    (original) =>
+    async (...args) => {
+      const result = await original(...args);
+      if (!late) late = await make();
+      return result;
+    };
   await withStub(packageRepository, "allStorageNames", hook, () =>
-    withStub(packageRepository, "allRefs", (original) => (original ? hook(original) : original), () =>
-      service.deleteAll()
-    )
+    withStub(
+      packageRepository,
+      "allRefs",
+      (original) => (original ? hook(original) : original),
+      () => service.deleteAll(),
+    ),
   );
   assert.ok(late, "a package was inserted mid-way");
-  assert.ok(await packageRepository.findById(late.id), "the late package's row survives");
+  assert.ok(
+    await packageRepository.findById(late.id),
+    "the late package's row survives",
+  );
 });
 
 test("bug 12: one failing directory removal does not abort deleteAll", async () => {
@@ -74,11 +82,17 @@ test("bug 12: one failing directory removal does not abort deleteAll", async () 
         if (name === a.storageName) throw new Error("busy");
         removed.push(name);
       },
-      () => service.deleteAll()
-    )
+      () => service.deleteAll(),
+    ),
   );
-  assert.ok(removed.includes(b.storageName), "the other directory was still removed");
-  assert.ok(lines.some((l) => l.includes("busy")), "the failure is logged");
+  assert.ok(
+    removed.includes(b.storageName),
+    "the other directory was still removed",
+  );
+  assert.ok(
+    lines.some((l) => l.includes("busy")),
+    "the failure is logged",
+  );
   await storage.remove(a.storageName);
 });
 
@@ -99,8 +113,8 @@ test("bug 12: one failing directory removal does not abort deleteExpired", async
       },
       async () => {
         count = await service.deleteExpired();
-      }
-    )
+      },
+    ),
   );
   assert.strictEqual(count, 2);
   assert.ok(removed.includes(b.storageName));
@@ -123,14 +137,16 @@ test("bug 13: a failed cleanup does not hide the insert error", async () => {
         },
         async () => {
           await captureErrors(() => assert.rejects(make(), /insert failed/));
-        }
-      )
+        },
+      ),
   );
 });
 
 test("bug 14: a failed delete of an expired package is logged", async () => {
   const pkg = await make();
-  await db("packages").where("id", pkg.id).update({ expires_at: Date.now() - 1000 });
+  await db("packages")
+    .where("id", pkg.id)
+    .update({ expires_at: Date.now() - 1000 });
   const lines = await captureErrors(() =>
     withStub(
       storage,
@@ -138,8 +154,11 @@ test("bug 14: a failed delete of an expired package is logged", async () => {
       () => async () => {
         throw new Error("locked dir");
       },
-      () => assert.rejects(service.findLiveByKey(pkg.key), /expired/)
-    )
+      () => assert.rejects(service.findLiveByKey(pkg.key), /expired/),
+    ),
   );
-  assert.ok(lines.some((l) => l.includes("locked dir")), `logged: ${JSON.stringify(lines)}`);
+  assert.ok(
+    lines.some((l) => l.includes("locked dir")),
+    `logged: ${JSON.stringify(lines)}`,
+  );
 });

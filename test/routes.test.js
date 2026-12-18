@@ -6,7 +6,8 @@ const app = require("../server");
 const { db } = require("../lib/infra/db");
 const { makeZip } = require("./helpers/makeZip");
 
-const PKG_MD = "<?php\n/**\n * Plugin Name: pdf-package\n * Description: Works with PDFs\n */\n";
+const PKG_MD =
+  "<?php\n/**\n * Plugin Name: pdf-package\n * Description: Works with PDFs\n */\n";
 
 let agent;
 let token;
@@ -25,12 +26,14 @@ test("GET / renders upload page", async () => {
   assert.ok(res.text.includes("Drop your plugin or theme .zip,"));
   assert.ok(res.text.includes("get a link."));
   assert.ok(res.text.includes("SHARE YOUR CODE"));
-  assert.ok(res.text.includes("<title>WPShare — Upload a plugin or theme</title>"));
+  assert.ok(
+    res.text.includes("<title>WPShare — Upload a plugin or theme</title>"),
+  );
   assert.ok(res.text.includes("share WordPress plugins and themes"));
   assert.ok(
     res.text.includes(
-      'We read the <code class="font-mono text-gray-300">Plugin Name</code> or <code class="font-mono text-gray-300">Theme Name</code> header'
-    )
+      'We read the <code class="font-mono text-gray-300">Plugin Name</code> or <code class="font-mono text-gray-300">Theme Name</code> header',
+    ),
   );
   assert.ok(!res.text.includes("Private"));
 });
@@ -56,7 +59,9 @@ test("upload -> 201 and zip reachable", async () => {
     });
   assert.strictEqual(zip.status, 200);
   assert.match(zip.headers["content-type"], /application\/zip/);
-  assert.ok(zip.headers["content-disposition"].includes('filename="pdf-package.zip"'));
+  assert.ok(
+    zip.headers["content-disposition"].includes('filename="pdf-package.zip"'),
+  );
   assert.ok(zip.body.equals(zipBuf));
 });
 
@@ -110,11 +115,13 @@ test("extra form field -> 422 json, not 500", async () => {
 });
 
 test("404 shows spec copy", async () => {
-  const res = await agent.get("/p/zzzzzzzz.zip").set("Accept", "application/json");
+  const res = await agent
+    .get("/p/zzzzzzzz.zip")
+    .set("Accept", "application/json");
   assert.strictEqual(res.status, 404);
   assert.strictEqual(
     res.body.error,
-    "The plugin or theme you're looking for doesn't exist or has expired."
+    "The plugin or theme you're looking for doesn't exist or has expired.",
   );
 });
 
@@ -128,7 +135,9 @@ test("missing zip on disk -> 404 without attachment header", async () => {
   const storage = require("../lib/infra/storage");
   const pkg = await require("../services/package").findByKey(up.body.key);
   fs.rmSync(storage.zipPath(pkg.storageName));
-  const res = await agent.get(`${up.body.url}.zip`).set("Accept", "application/json");
+  const res = await agent
+    .get(`${up.body.url}.zip`)
+    .set("Accept", "application/json");
   assert.strictEqual(res.status, 404);
   assert.ok(!(res.headers["content-disposition"] || "").includes("attachment"));
 });
@@ -170,7 +179,9 @@ test(".claude and .remember are left out of the page and the download", async ()
   assert.ok(!zip.body.includes(".remember"));
 });
 
-const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
+const PNG = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+]);
 
 test("share page renders tree and panes", async () => {
   const url = await upload([
@@ -196,12 +207,18 @@ test("share page renders tree and panes", async () => {
   ]) {
     assert.ok(res.text.includes(s), `missing ${s}`);
   }
-  assert.ok(res.text.split('data-path="references/a.md"').length - 1 >= 3, "tree, pane and link");
+  assert.ok(
+    res.text.split('data-path="references/a.md"').length - 1 >= 3,
+    "tree, pane and link",
+  );
 });
 
 test("hostile content is escaped", async () => {
   const url = await upload([
-    { name: "hello.php", data: PKG_MD + "</textarea><script>alert(1)</script>\n" },
+    {
+      name: "hello.php",
+      data: PKG_MD + "</textarea><script>alert(1)</script>\n",
+    },
   ]);
   const res = await agent.get(url);
   assert.strictEqual(res.status, 200);
@@ -220,7 +237,10 @@ test("no inline handlers", async () => {
 });
 
 test("header without a version omits version text", async () => {
-  const url = await upload([{ name: "hello.php", data: PKG_MD }], "plain-package.zip");
+  const url = await upload(
+    [{ name: "hello.php", data: PKG_MD }],
+    "plain-package.zip",
+  );
   const res = await agent.get(url);
   assert.strictEqual(res.status, 200);
   assert.match(res.text, /font-normal text-gray-400">\s*1 files • /);
@@ -229,7 +249,10 @@ test("header without a version omits version text", async () => {
 
 test("version text shown when the header has a version", async () => {
   const url = await upload([
-    { name: "hello.php", data: "<?php\n/**\n * Plugin Name: v-package\n * Version: 2.0.1\n */\n" },
+    {
+      name: "hello.php",
+      data: "<?php\n/**\n * Plugin Name: v-package\n * Version: 2.0.1\n */\n",
+    },
   ]);
   const res = await agent.get(url);
   assert.match(res.text, /font-normal text-gray-400">\s*v2\.0\.1 • 1 files • /);
@@ -257,7 +280,11 @@ test("oversized text file gets too-large pane", async () => {
   const res = await agent.get(url);
   assert.strictEqual(res.status, 200);
   assert.ok(res.text.includes("file too large to preview — 300.0 KB"));
-  assert.ok(res.text.includes('data-path="references/big.md" data-lang="markdown" data-lines="" data-preview="too-large"'));
+  assert.ok(
+    res.text.includes(
+      'data-path="references/big.md" data-lang="markdown" data-lines="" data-preview="too-large"',
+    ),
+  );
   assert.ok(!res.text.includes('data-raw="references/big.md"'));
 });
 
@@ -267,7 +294,10 @@ test("copy and raw buttons have disabled styles", async () => {
   for (const id of ["copyFileBtn", "rawBtn"]) {
     const tag = new RegExp(`id="${id}"\\s+class="([^"]+)"`).exec(res.text);
     assert.ok(tag, id);
-    assert.ok(tag[1].includes("disabled:hover:bg-white/10 disabled:cursor-not-allowed"), id);
+    assert.ok(
+      tag[1].includes("disabled:hover:bg-white/10 disabled:cursor-not-allowed"),
+      id,
+    );
   }
 });
 
@@ -290,8 +320,12 @@ test("admin lists and deletes", async () => {
   assert.ok(list.text.includes("Packages"));
   assert.ok(list.text.includes("pdf-package"));
 
-  const pkg = await require("../services/package").findByKey(url.split("/").pop());
-  const del = await agent.delete(`/admin/packages/${pkg.id}`).set("x-csrf-token", token);
+  const pkg = await require("../services/package").findByKey(
+    url.split("/").pop(),
+  );
+  const del = await agent
+    .delete(`/admin/packages/${pkg.id}`)
+    .set("x-csrf-token", token);
   assert.strictEqual(del.status, 204);
 
   const gone = await agent.get(url).set("Accept", "application/json");
@@ -303,14 +337,18 @@ test("admin delete rejects a bad id with a JSON error", async () => {
     .post("/admin/login")
     .type("form")
     .send({ username: "admin", password: "test-admin-password", _csrf: token });
-  const res = await agent.delete("/admin/packages/abc").set("x-csrf-token", token);
+  const res = await agent
+    .delete("/admin/packages/abc")
+    .set("x-csrf-token", token);
   assert.strictEqual(res.status, 400);
   assert.deepStrictEqual(res.body, { error: "Invalid ID" });
 });
 
 test("admin delete without csrf token -> 403", async () => {
   const url = await upload([{ name: "hello.php", data: PKG_MD }]);
-  const pkg = await require("../services/package").findByKey(url.split("/").pop());
+  const pkg = await require("../services/package").findByKey(
+    url.split("/").pop(),
+  );
   const res = await agent.delete(`/admin/packages/${pkg.id}`);
   assert.strictEqual(res.status, 403);
 });
@@ -320,11 +358,20 @@ test("admin pagination uses pretty URLs", async () => {
   const { PACKAGES_PER_PAGE } = require("../config");
   const zip = makeZip([{ name: "hello.php", data: PKG_MD }]);
   for (let i = 0; i < PACKAGES_PER_PAGE + 1; i++) {
-    await packageService.createPackage({ buffer: zip, originalName: "pkg.zip", expiry: "7d" });
+    await packageService.createPackage({
+      buffer: zip,
+      originalName: "pkg.zip",
+      expiry: "7d",
+    });
   }
   const admin = request.agent(app);
-  const t = /name="csrf-token" content="([^"]+)"/.exec((await admin.get("/")).text)[1];
-  const login = await admin.post("/admin/login").type("form").send({ username: "admin", password: "test-admin-password", _csrf: t });
+  const t = /name="csrf-token" content="([^"]+)"/.exec(
+    (await admin.get("/")).text,
+  )[1];
+  const login = await admin
+    .post("/admin/login")
+    .type("form")
+    .send({ username: "admin", password: "test-admin-password", _csrf: t });
   assert.strictEqual(login.status, 302);
 
   const p1 = await admin.get("/admin");
@@ -358,9 +405,14 @@ test("admin pagination uses pretty URLs", async () => {
 test("upload page expiry choices come from config", async () => {
   const { EXPIRY_OPTIONS, DEFAULT_EXPIRY } = require("../config");
   const res = await request(app).get("/");
-  const values = [...res.text.matchAll(/name="expiry"\s+value="([^"]+)"/g)].map((m) => m[1]);
+  const values = [...res.text.matchAll(/name="expiry"\s+value="([^"]+)"/g)].map(
+    (m) => m[1],
+  );
   assert.deepStrictEqual(values, Object.keys(EXPIRY_OPTIONS));
-  const checked = /value="([^"]+)"\s+data-hint="[^"]*"\s+class="[^"]*"\s+checked/.exec(res.text);
+  const checked =
+    /value="([^"]+)"\s+data-hint="[^"]*"\s+class="[^"]*"\s+checked/.exec(
+      res.text,
+    );
   assert.strictEqual(checked[1], DEFAULT_EXPIRY);
   assert.ok(res.text.includes(">expires in 7 days</span>"));
 });
@@ -371,14 +423,22 @@ test("trash all needs csrf and a session", async () => {
   assert.strictEqual(noCsrf.status, 403);
 
   const anon = request.agent(app);
-  const t = /name="csrf-token" content="([^"]+)"/.exec((await anon.get("/")).text)[1];
-  const noSession = await anon.delete("/admin/packages").set("x-csrf-token", t).set("Accept", "application/json");
+  const t = /name="csrf-token" content="([^"]+)"/.exec(
+    (await anon.get("/")).text,
+  )[1];
+  const noSession = await anon
+    .delete("/admin/packages")
+    .set("x-csrf-token", t)
+    .set("Accept", "application/json");
   assert.strictEqual(noSession.status, 401);
   assert.ok((await db("packages").count("id as c"))[0].c > 0);
 });
 
 test("trash all deletes every package and hides the button afterwards", async () => {
-  await agent.post("/admin/login").type("form").send({ username: "admin", password: "test-admin-password", _csrf: token });
+  await agent
+    .post("/admin/login")
+    .type("form")
+    .send({ username: "admin", password: "test-admin-password", _csrf: token });
   await upload([{ name: "hello.php", data: PKG_MD }]);
   const before = await agent.get("/admin");
   assert.match(before.text, /id="trashAllBtn"/);

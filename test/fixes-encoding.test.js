@@ -19,7 +19,9 @@ const ZIP_RULES = {
 };
 
 test("bug 39 follow-up: manifest entries record the encoding of each text preview", async () => {
-  const latin = Buffer.from([0x3c, 0x3f, 0x70, 0x68, 0x70, 0x20, 0x63, 0x61, 0x66, 0xe9, 0x0a]);
+  const latin = Buffer.from([
+    0x3c, 0x3f, 0x70, 0x68, 0x70, 0x20, 0x63, 0x61, 0x66, 0xe9, 0x0a,
+  ]);
   const zip = makeZip([
     { name: "a.php", data: "<?php echo 1;\n" },
     { name: "b.php", data: latin },
@@ -48,14 +50,19 @@ test("bug 39 follow-up: the status bar shows the selected file's encoding", () =
     <button class="tree-file" data-path="b.php"></button><button class="tree-file" data-path="c.php"></button>
     <div id="rawModal"><span id="rawName"></span><textarea id="rawText"></textarea><button id="rawClose"></button></div>
     <div id="toast"><span id="toastMsg"></span></div></body>`,
-    { runScripts: "outside-only", url: "http://localhost/" }
+    { runScripts: "outside-only", url: "http://localhost/" },
   );
   const { window } = dom;
   window.ResizeObserver = class {
     observe() {}
   };
   window.Element.prototype.scrollIntoView = () => {};
-  window.eval(fs.readFileSync(path.join(__dirname, "..", "public", "js", "package.js"), "utf8"));
+  window.eval(
+    fs.readFileSync(
+      path.join(__dirname, "..", "public", "js", "package.js"),
+      "utf8",
+    ),
+  );
   const label = window.document.getElementById("encodingLabel");
   window.document.querySelector('.tree-file[data-path="b.php"]').click();
   assert.strictEqual(label.textContent, "Windows-1252");
